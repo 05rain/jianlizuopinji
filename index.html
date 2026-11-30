@@ -459,25 +459,22 @@ initBill();
       suppress=false;}catch(e){}
     var pr=pv.play();if(pr&&pr.catch)pr.catch(function(){});
     setTimeout(function(){pv.classList.add('on');if(art)art.style.opacity='0';busy=false;},init?260:0);}
-  /* 用户点缩略图 / 片目时同步换片 */
-  function bindRail(){
+  /* 点击缩略图 / 片目 → 立即换片（每次点击现查 DOM，避免元素重绘后监听失效） */
+  document.addEventListener('click',function(e){
+    if(suppress||!pv)return;
     var rail=document.getElementById('sceneRail');
-    if(!rail||rail.dataset.v22bound)return;
-    rail.dataset.v22bound='1';
-    rail.addEventListener('click',function(e){
-      if(suppress)return;
-      var n=e.target;while(n&&n.parentNode!==rail)n=n.parentNode;
-      if(!n||n.parentNode!==rail)return;
-      var idx=[].indexOf.call(rail.children,n);
-      if(idx<0||idx===cur)return;
-      cur=idx;
-      if(pv){pv.src=URLS[cur];pv.load();var pr=pv.play();if(pr&&pr.catch)pr.catch(function(){});
-        pv.classList.add('on');if(art)art.style.opacity='0';
-        if(txt)txt.textContent=('0'+(cur+1)).slice(-2)+' / 09 · '+NAMES[cur];}
-    },true);
-  }
-  setTimeout(bindRail,1300);setTimeout(bindRail,3000);setTimeout(bindRail,6000);
-  document.addEventListener('click',function(){setTimeout(bindRail,120)},true);
+    if(!rail||!rail.contains(e.target))return;
+    var n=e.target;while(n&&n.parentNode!==rail)n=n.parentNode;
+    if(!n||n.parentNode!==rail)return;
+    var idx=[].indexOf.call(rail.children,n);
+    if(idx<0||idx>=URLS.length||idx===cur)return;
+    cur=idx;
+    pv.src=URLS[cur];pv.load();
+    var pr=pv.play();if(pr&&pr.catch)pr.catch(function(){});
+    pv.classList.add('on');if(art)art.style.opacity='0';
+    if(txt)txt.textContent=('0'+(cur+1)).slice(-2)+' / 09 · '+NAMES[cur];
+    if(bar)bar.style.width='0%';
+  },true);
 
   if(document.readyState==='complete')setTimeout(build,1100);
   else addEventListener('load',function(){setTimeout(build,1100)});
