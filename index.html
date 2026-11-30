@@ -423,10 +423,17 @@ initBill();
       (function(el){setTimeout(function(){el.classList.add('on')},60);})(aa[k]);}
     var ch=idx.querySelector('.ch');if(ch){ch.classList.add('sec');setTimeout(function(){ch.classList.add('on')},40);}
     [].forEach.call(idx.querySelectorAll('[data-i]'),function(b){
-      b.addEventListener('click',function(){
-        try{document.getElementById('scenePlay').click();}catch(e){}
-        setTimeout(function(){var v=document.getElementById('player')||document.querySelector('video');
-          if(v&&v.play)v.play().catch(function(){});},300);});});
+      b.addEventListener('click',function(ev){
+        ev.preventDefault();
+        var i=parseInt(b.getAttribute('data-i'),10);
+        var rail=document.getElementById('sceneRail');
+        if(rail&&rail.children[i]){rail.children[i].click();}
+        setTimeout(function(){
+          try{document.getElementById('scenePlay').click();}catch(e){}
+          setTimeout(function(){var v=document.getElementById('player')||document.querySelector('video');
+            if(v&&v.play)v.play().catch(function(){});},400);
+        },rail?420:0);
+      });});
   }
 
   /* 首屏放映厅 */
@@ -464,6 +471,11 @@ initBill();
     if(document.getElementById('v29mix'))return;
     var mq=document.querySelector('.marquee')||document.getElementById('index');
     if(!mq)return;
+    var _pvFix=function(){var el=document.getElementById('v29pv');if(!el)return;
+      var sp=el.getAttribute('src')||'';
+      if(sp.charAt(0)==='#'){var se=document.getElementById(sp.slice(1));
+        if(se)el.src='data:video/mp4;base64,'+se.textContent.replace(/[^A-Za-z0-9+/=]/g,'');}};
+    setTimeout(_pvFix,120);setTimeout(_pvFix,900);
     mq.insertAdjacentHTML('afterend',
       '<section id="v29mix"><div class="in">'
       +'<span class="kick">SELECTED CUTS · 2026</span>'
